@@ -1,0 +1,21 @@
+{
+  "name": "city-rp-local",
+  "version": "2.3.6",
+  "private": true,
+  "description": "CITY RP 3D 2.3.6 — official Three.js Michelle civilian, retargeted Xbot locomotion and Draco Ferrari with procedural offline fallbacks",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check game-rules.js && node --check public/game.js && node --check public/vehicle-physics.js && node --check public/three-world.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.1.0",
+    "ws": "^8.18.3",
+    "three": "0.180.0"
+  }
+}

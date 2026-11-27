@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172033">
+  <title>City RP — 3D город</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="importmap">
+    {"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/addons/"}}
+  </script>
+  <script defer src="/game.js"></script>
+  <script type="module" src="/three-world.mjs"></script>
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="hud">
+      <div class="brand"><span class="brand-mark">C</span><span>CITY <b>RP 3D</b></span></div>
+      <div class="hud-time"><strong id="dateLabel">01.01.2026</strong><span id="clockLabel" title="Игровые сутки проходят за 5 реальных минут">08:00</span><span id="dayLabel">День 1</span><span id="connectionState" class="connection">● подключение</span></div>
+      <div class="hud-stats">
+        <div class="stat money"><small>Банк</small><b id="bankValue">0 ₽</b></div>
+        <div class="stat"><small>Наличные</small><b id="cashValue">0 ₽</b></div>
+        <div class="stat meter-stat"><small>Здоровье</small><div class="meter"><i id="healthBar" class="health-fill"></i></div><b id="healthValue">100%</b></div>
+        <div class="stat meter-stat"><small>Голод</small><div class="meter"><i id="hungerBar" class="hunger-fill"></i></div><b id="hungerValue">12%</b></div>
+      </div>
+      <button id="chatToggle" class="icon-button chat-toggle" title="Чат">☰</button>
+    </header>
+
+    <main class="game-layout">
+      <section class="world-stage">
+        <div id="world3d" role="img" aria-label="Трёхмерный город CITY RP"></div>
+        <div id="world3dError" class="world3d-error hidden">Не удалось загрузить 3D-движок. Проверьте установку пакета Three.js и перезапустите сервер.</div>
+        <div class="map-hint"><span>WASD — движение</span><span>•</span><span>E — действие</span><span>•</span><span>ЛКМ — вращение камеры</span><span class="hint-mobile">Джойстик — движение / перетаскивание — камера</span></div>
+        <div id="inventoryBar" class="inventory-bar" aria-label="Инвентарь из пяти ячеек"></div>
+        <div id="interactionHint" class="interaction-hint hidden">
+          <span id="interactionText">Взаимодействовать</span>
+          <kbd>E</kbd>
+        </div>
+        <div id="taxiBanner" class="taxi-banner hidden"></div>
+        <div id="porterBanner" class="porter-banner hidden"></div>
+        <button id="cancelWorkWorldButton" class="cancel-work-world hidden" type="button">Завершить смену</button>
+
+        <div id="joystick" class="joystick" aria-label="Виртуальный джойстик">
+          <div class="joystick-ring"><div id="joystickKnob" class="joystick-knob"></div></div>
+        </div>
+        <button id="actionButton" class="action-button hidden">Взаимодействовать</button>
+      </section>
+
+      <aside id="chatPanel" class="chat-panel">
+        <div class="chat-heading"><div><b>Городской чат</b><small id="onlineCount">0 игроков онлайн</small></div><button id="closeChat" class="small-icon">×</button></div>
+        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+        <div class="quick-emojis">
+          <button data-emoji="👋">👋</button><button data-emoji="💰">💰</button><button data-emoji="🚕">🚕</button><button data-emoji="🍕">🍕</button><button data-emoji="🩺">🩺</button><button data-emoji="👍">👍</button>
+        </div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" maxlength="180" autocomplete="off" placeholder="Сообщение всем...">
+          <button type="submit" aria-label="Отправить">➤</button>
+        </form>
+      </aside>
+    </main>
+
+    <div class="bottom-mobile-hint">Коснитесь карты и используйте джойстик для движения</div>
+  </div>
+
+  <section id="authScreen" class="overlay auth-overlay">
+    <form id="authForm" class="auth-card">
+      <div class="auth-logo">CITY <b>RP</b></div>
+      <h1>Добро пожаловать в город</h1>
+      <p>Придумайте ник и PIN-код. PIN нужен для восстановления персонажа на другом устройстве.</p>
+      <label>Ваш ник<input id="nicknameInput" maxlength="18" minlength="3" required autocomplete="nickname" placeholder="Например, Alex_RP"></label>
+      <label>PIN-код (4–8 цифр)<input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required placeholder="Только цифры"></label>
+      <div id="authError" class="form-error"></div>
+      <button class="primary-button" type="submit">Войти в город</button>
+      <small>Первый вход создаёт персонажа. Следующие входы с этого браузера выполняются автоматически.</small>
+    </form>
+  </section>
+
+  <section id="panelOverlay" class="overlay hidden">
+    <div class="dialog-card">
+      <div class="dialog-heading"><div><small id="panelKicker">ГОРОДСКАЯ СЛУЖБА</small><h2 id="panelTitle">Локация</h2></div><button id="closePanel" class="close-button">×</button></div>
+      <div id="panelContent" class="dialog-content"></div>
+    </div>
+  </section>
+
+  <section id="gameOverlay" class="overlay hidden">
+    <div class="minigame-card">
+      <div class="minigame-heading"><div><small id="gameKicker">РАБОЧАЯ СМЕНА</small><h2 id="gameTitle">Мини-игра</h2></div><div class="minigame-actions"><div class="game-timer" id="gameTimer">45 сек</div><button id="cancelWorkButton" class="cancel-work-button" type="button">Завершить смену</button></div></div>
+      <div class="progress-line"><i id="gameProgressBar"></i></div>
+      <div id="gameProgressText" class="game-progress-text">0 / 8</div>
+      <div id="gameContent" class="game-content"></div>
+      <div class="game-footer">Успевайте выполнить задания до окончания времени.</div>
+    </div>
+  </section>
+
+  <div id="toastArea" class="toast-area"></div>
+</body>
+</html>
